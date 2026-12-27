@@ -1,5 +1,7 @@
 # go-hub-go
 
+<img src="docs/logo.svg" alt="Logo: a lily with a USB symbol in its middle petal" width="120">
+
 A flat USB 2.0 hub for the Lenovo Legion Go. It connects to the bottom USB-C port of the tablet.
 
 ## What the hub does
