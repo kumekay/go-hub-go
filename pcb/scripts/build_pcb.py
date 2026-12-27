@@ -115,7 +115,7 @@ PLACE = {
     "U2": (105.5, 4.2, 0, "F"),
     "C2": (104.0, 7.8, 0, "F"),
     "C3": (108.0, 7.8, 0, "F"),
-    # Keys, holes for 4 more keys, reset, programming holes.
+    # Keys, holes for 2 more keys, reset, programming holes.
     "SW1": (X_KEYS[0], Y_KEYS, 0, "F"),
     "SW2": (X_KEYS[1], Y_KEYS, 0, "F"),
     "SW3": (X_KEYS[2], Y_KEYS, 0, "F"),

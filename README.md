@@ -33,15 +33,15 @@ Each key connects one module pin to GND:
 
 | Key | Part | Module pin | Module pad |
 |---|---|---|---|
-| KEY1 | SW1 | P0.07 | 22 |
-| KEY2 | SW2 | P0.12 | 20 |
-| KEY3 | SW3 | P0.05 | 15 |
-| KEY4 | J7, hole 1 | P0.04 | 18 |
-| KEY5 | J7, hole 2 | P0.08 | 16 |
-| KEY6 | J7, hole 3 | P0.06 | 14 |
-| KEY7 | J7, hole 4 | P0.26 | 12 |
+| KEY1 | SW1 | P0.06 | 14 |
+| KEY2 | SW2 | P0.08 | 16 |
+| KEY3 | SW3 | P0.04 | 18 |
+| KEY4 | J7, hole 1 | P0.12 | 20 |
+| KEY5 | J7, hole 2 | P0.07 | 22 |
 
-These pads are on the left end of the module, near the keys. All of them except pad 15 go through the board, so tracks on the back layer reach them without a via. The order of the pads lets the tracks run without crossings. Pads 11 and 13 stay free, because they are the pins for a 32 kHz crystal.
+J7 also has GND on hole 3 and 5 V on hole 4. The 5 V comes directly from the plug, without a power switch.
+
+These pads are on the left end of the module, near the keys. All of them go through the board, so tracks on the back layer reach them without a via. The order of the pads lets the tracks run without crossings. Pads 11 and 13 stay free, because they are the pins for a 32 kHz crystal.
 
 ## Build the schematic
 
