@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "go-hub-go")(type "KiCad")(uri "${KIPRJMOD}/go-hub-go.kicad_sym")(options "")(descr "go-hub-go project symbols"))
+)

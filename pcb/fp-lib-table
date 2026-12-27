@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "go-hub-go")(type "KiCad")(uri "${KIPRJMOD}/go-hub-go.pretty")(options "")(descr "go-hub-go project footprints"))
+)
