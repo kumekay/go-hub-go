@@ -1,12 +1,14 @@
 # go-hub-go
 
+<img src="docs/logo.svg" alt="Logo: a lily with a USB symbol in its middle petal" width="120">
+
 A flat USB 2.0 hub for the Lenovo Legion Go. It connects to the bottom USB-C port of the tablet.
 
 ## What the hub does
 
 - It gives 1 USB-C port and 2 USB-A ports, all at USB 2.0 speed (480 Mbps).
 - It has 3 buttons. The computer sees them as a USB keyboard.
-- It has holes for 4 more buttons, for example buttons in the case.
+- It has holes for 2 more buttons, for example buttons in the case.
 - It can be the Bluetooth receiver for a ZMK keyboard, for example Loquat.
 - It gives 5 V to charge the Loquat keyboard. The 5 V is on only when the keyboard is connected.
 
@@ -33,15 +35,15 @@ Each key connects one module pin to GND:
 
 | Key | Part | Module pin | Module pad |
 |---|---|---|---|
-| KEY1 | SW1 | P0.07 | 22 |
-| KEY2 | SW2 | P0.12 | 20 |
-| KEY3 | SW3 | P0.05 | 15 |
-| KEY4 | J7, hole 1 | P0.04 | 18 |
-| KEY5 | J7, hole 2 | P0.08 | 16 |
-| KEY6 | J7, hole 3 | P0.06 | 14 |
-| KEY7 | J7, hole 4 | P0.26 | 12 |
+| KEY1 | SW1 | P0.06 | 14 |
+| KEY2 | SW2 | P0.08 | 16 |
+| KEY3 | SW3 | P0.04 | 18 |
+| KEY4 | J7, hole 1 | P0.12 | 20 |
+| KEY5 | J7, hole 2 | P0.07 | 22 |
 
-These pads are on the left end of the module, near the keys. All of them except pad 15 go through the board, so tracks on the back layer reach them without a via. The order of the pads lets the tracks run without crossings. Pads 11 and 13 stay free, because they are the pins for a 32 kHz crystal.
+J7 also has GND on hole 3 and 5 V on hole 4. The 5 V comes directly from the plug, without a power switch.
+
+These pads are on the left end of the module, near the keys. All of them go through the board, so tracks on the back layer reach them without a via. The order of the pads lets the tracks run without crossings. Pads 11 and 13 stay free, because they are the pins for a 32 kHz crystal.
 
 ## Build the schematic
 
@@ -58,7 +60,7 @@ Do not run the script after you change the schematic by hand in KiCad. The scrip
 
 ![Board layout](docs/layout.png)
 
-`pcb/scripts/build_pcb.py` writes `go-hub-go.kicad_pcb`. It draws the board outline, puts all parts in place, adds the two inner planes, and reads the nets from the schematic. It also writes the net classes to `go-hub-go.kicad_pro`. A net class is a set of track and via sizes for a group of nets. The board has no tracks yet.
+`pcb/scripts/build_pcb.py` writes `go-hub-go.kicad_pcb`. It draws the board outline, puts all parts in place, adds the two inner planes, and reads the nets from the schematic. It also writes the net classes to `go-hub-go.kicad_pro`. A net class is a set of track and via sizes for a group of nets. The script does not make the tracks and the silkscreen pattern on the back. They exist only in the board file.
 
 The script uses "tablet coordinates" in mm. x is the distance from the end of the Legion Go that is near its USB-C port. y is the distance from the screen-side edge of the bottom face. The tablet outline is on the `User.Drawings` layer.
 
@@ -162,7 +164,6 @@ The inner pads of the module carry key signals. They are below the module, so th
 - Test the position of the plug before the order. Print the board at 1:1 and hold it against the tablet. The center of the USB-C port is 28.5 mm from the end of the tablet and 5.8 mm from the screen-side edge. The 28.5 mm is the measured left edge of the opening (24.0 mm) plus half of a 9 mm opening. The two values are `PORT` in `build_pcb.py`.
 - The hub is about 12.5 mm thick below the tablet, because the USB-A part is about 7 mm high. A sunk USB-A part can make the hub thinner, but it needs a new footprint.
 - The keys point away from the tablet, toward the table. The case needs printed caps of about 6 mm to reach them.
-- The board has no tracks yet.
 - The capacitors on the 5 V input add up to about 42 µF. The USB standard allows 10 µF when a device is plugged in. Smaller values for C1, C2, and C32 bring the total closer to that limit.
 - The small resistors and capacitors have no JLCPCB part numbers yet.
 - The E73 module comes without firmware. Flash a bootloader one time through the SWD pads (J6).

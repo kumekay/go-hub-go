@@ -429,9 +429,9 @@ PORT_C, PORT_A1, PORT_A2, PORT_MCU = 1, 2, 3, 4
 # Buttons on the nRF52840 module: (reference, net, module pad).
 # The pads are on the left end of the module, in the order that lets the tracks run without crossings.
 # Pads 11 and 13 stay free: they are the pins for a 32 kHz crystal.
-BUTTONS = [("SW1", "KEY1", "22"), ("SW2", "KEY2", "20"), ("SW3", "KEY3", "15")]
-# Holes for 4 more keys: (net, module pad). Wire each key between its hole and GND.
-EXTRA_KEYS = [("KEY4", "18"), ("KEY5", "16"), ("KEY6", "14"), ("KEY7", "12")]
+BUTTONS = [("SW1", "KEY1", "14"), ("SW2", "KEY2", "16"), ("SW3", "KEY3", "18")]
+# Holes for 2 more keys: (net, module pad). Wire each key between its hole and GND.
+EXTRA_KEYS = [("KEY4", "20"), ("KEY5", "22")]
 
 LIMIT_C = "6.8k"  # 6800 / 6800 ohm = 1 A for the USB-C port
 LIMIT_A = "10k"  # 6800 / 10000 ohm = 0.68 A for each USB-A port
@@ -520,7 +520,7 @@ def build():
     s.text("KEYS AND BLUETOOTH\nnRF52840 module on hub port 4. It is a USB keyboard with 3 keys (ZMK),\n"
            "and it can be the Bluetooth receiver for another ZMK keyboard.\n"
            "SW4 is reset. J6 is for the first bootloader flash (SWD).\n"
-           "J7 has holes for 4 more keys. Wire each key between its hole and GND.", 264.16, 15.24)
+           "J7 has holes for 2 more keys, GND and 5 V. Wire each key between its hole and GND.", 264.16, 15.24)
     mcu = {name: "NC" for name in E73_LEFT + E73_RIGHT}
     mcu.update({
         "GND": "GND", "VDD": "+3V3", "VDDH": "+3V3", "VBUS": "+5V",
@@ -542,10 +542,10 @@ def build():
         {"Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"}, dnp=True,
     )
     keys = {str(i): net for i, (net, _) in enumerate(EXTRA_KEYS, 1)}
-    keys["5"] = "GND"
+    keys.update({"3": "GND", "4": "+5V"})  # GND is between the keys and 5 V.
     s.part(
-        "Connector_Generic:Conn_01x05", "J7", "KEYS", 406.4, 114.3, keys,
-        {"Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"}, dnp=True,
+        "Connector_Generic:Conn_01x04", "J7", "KEYS", 406.4, 114.3, keys,
+        {"Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"}, dnp=True,
     )
     s.c("C30", "4.7u", 373.38, 134.62, "+3V3")
     s.c("C31", "100n", 381, 134.62, "+3V3")
