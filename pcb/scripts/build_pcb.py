@@ -123,7 +123,8 @@ PLACE = {
     "SW4": (151.0, 4.3, 0, "F"),
     "J6": (147.2, 14.2, 90, "F"),
     # nRF52840 module and its capacitors.
-    "U3": (X_MODULE, Y_KEYS, 0, "F"),
+    # The footprint origin is the center of the pads, 7 mm from the left end of the module.
+    "U3": (X_MODULE + 7, Y_KEYS, 90, "F"),
     "C30": (168.0, 9.6, 90, "F"),
     "C31": (170.0, 9.6, 90, "F"),
     "C32": (168.3, 13.6, 0, "F"),

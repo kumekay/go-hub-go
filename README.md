@@ -4,6 +4,8 @@
 
 A flat USB 2.0 hub for the Lenovo Legion Go. It connects to the bottom USB-C port of the tablet.
 
+![Front of the hub with two USB-A ports, one USB-C port, the buttons and the Bluetooth module](docs/hub-front.webp)
+
 ## What the hub does
 
 - It gives 1 USB-C port and 2 USB-A ports, all at USB 2.0 speed (480 Mbps).
@@ -43,7 +45,7 @@ Each key connects one module pin to GND:
 
 J7 also has GND on hole 3 and 5 V on hole 4. The 5 V comes directly from the plug, without a power switch.
 
-These pads are on the left end of the module, near the keys. All of them go through the board, so tracks on the back layer reach them without a via. The order of the pads lets the tracks run without crossings. Pads 11 and 13 stay free, because they are the pins for a 32 kHz crystal.
+These pads are on the left end of the module, near the keys. Each one has a via next to it, below the module, that connects it to a track on the back layer. The order of the pads lets the tracks run without crossings. Pads 11 and 13 stay free, because they are the pins for a 32 kHz crystal.
 
 ## Build the schematic
 
@@ -72,6 +74,8 @@ The script uses "tablet coordinates" in mm. x is the distance from the end of th
 - The legs of the USB-A parts stick out about 2.1 mm on the tablet side. Cut them short after you solder them, and leave room for them in the case.
 - The antenna of the module is at the end of the board. A rule area keeps copper away from it.
 - The 4 holes of 2.2 mm are for M2 screws.
+
+![Tablet side of the hub with the upright USB-C plug and white lily pattern](docs/hub-back.webp)
 
 ### Layers and track sizes
 
@@ -157,7 +161,9 @@ JLCPCB can put all parts on the front side. Solder these parts by hand:
 - J1, the USB-C plug. It is the only part on the back side.
 - J3 and J4, the USB-A ports (LCSC C19944603).
 
-The inner pads of the module carry key signals. They are below the module, so they need solder paste. The footprint includes it. If an inner pad has no contact after assembly, add solder through its hole from the back side.
+JLCPCB also solders U3, the nRF52840 module. All its pads are surface-mount pads with solder paste and without holes. The inner pads carry key signals. They are below the module, so you cannot reach them with a soldering iron after assembly.
+
+The origin of the U3 footprint is the center of its pads, and its 0 degree position has the antenna down. The JLCPCB library part C356849 uses the same origin and position. Before you order, look at U3 in the placement preview of JLCPCB. The antenna must point to the end of the board, and the pads must be on the copper pads.
 
 ## Open points
 
