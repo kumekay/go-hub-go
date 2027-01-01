@@ -9,9 +9,9 @@ The nets come from the schematic. Run it from the root of the repository:
 The script replaces the board file and the net classes. Do not run it after you route the
 board in KiCad, or you lose the tracks.
 
-All positions in this file are in "tablet coordinates", in mm:
-x = distance from the end of the Legion Go that is near its USB-C port,
-y = distance from the screen-side edge of the bottom face.
+Positions are in the original board datum, in mm. The scan-based frame is
+offset to align its bottom USB-C with J1. This is a historical placement
+script, not the current routed board.
 KiCad shows the board from below, the side away from the tablet. So the
 ports are on the top edge of the screen and the plug is on the back side.
 """
@@ -19,12 +19,16 @@ ports are on the top edge of the screen and the plug is on the back side.
 import json
 import os
 import subprocess
+import sys
 import tempfile
 
 import pcbnew
 from pcbnew import FromMM, VECTOR2I
 
 from sexpr import find, first, parse
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../mechanical"))
+import section_go
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.dirname(HERE)
@@ -36,30 +40,46 @@ OX, OY = 40.0, 80.0
 
 # ---------------------------------------------------------------- tablet
 
-# Bottom face of the Legion Go, from the pencil trace and its labels.
-# The two bumps near the ends and the curves are only approximate.
-TABLET = [
-    (0, 0), (210, 0), (210, 14.7), (200, 14.7), (192, 19.5), (186, 19.5),
-    (186, 17.9), (114, 17.9), (110, 16.5), (95, 16.5), (91, 17.9),
-    (20, 17.9), (20, 19.2), (14.5, 19.2), (8.5, 14.7), (0, 14.7),
-]
-# Center of the USB-C port of the tablet.
-# x: the "24" on the sketch is the left edge of the opening. The opening is 9 mm wide, so its half is 4.5.
-# y: face depth 17.9 - 10.6 (back edge to port) - 1.5 (half of the opening).
+# Keep J1 in the existing board coordinates. Register the scan to its centre,
+# not the edge of the old pencil trace.
 PORT = (28.5, 5.8)
+
+
+def tablet_frame(board):
+    def point(x, y):
+        return pt(x + PORT[0] - section_go.USB[0], y + PORT[1] - section_go.USB[1])
+
+    for edge in section_go.bottom() + section_go.port():
+        shape = pcbnew.PCB_SHAPE(board)
+        if len(edge) == 3:
+            shape.SetShape(pcbnew.SHAPE_T_ARC)
+            shape.SetArcGeometry(*(point(*p) for p in edge))
+        else:
+            shape.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            shape.SetStart(point(*edge[0]))
+            shape.SetEnd(point(*edge[1]))
+        shape.SetLayer(pcbnew.Dwgs_User)
+        shape.SetWidth(FromMM(0.15))
+        board.Add(shape)
+
 
 # ----------------------------------------------------------------- board
 
 WALL = 1.5  # room for the case wall between the board and the tablet outline
 FRONT = 1.2  # board edge on the screen side. The USB ports stick out to y = 0.
-BACK = 17.9 - WALL
-BACK_NOTCH = 16.5 - WALL
+BACK = 16.4  # retain routed edge; the scan frame, not the board, follows the tablet
+BACK_NOTCH = 15.0  # keep 0.6 mm from the two GND vias
+NOTCH_CENTER = PORT[0] - section_go.USB[0] + section_go.CENTER
+NOTCH_HALF = 13.3  # 5 mm beyond each end of the tablet flat
+SLOPE = 3.5  # 1.4 mm rise, approximately parallel to the tablet slopes
 BACK_END = 14.7 - WALL
 LEFT, RIGHT = 2.0, 190.5
 
 OUTLINE = [
-    (LEFT, FRONT), (RIGHT, FRONT), (RIGHT, BACK), (116, BACK), (114.6, BACK_NOTCH),
-    (90.4, BACK_NOTCH), (89, BACK), (16, BACK), (12.8, BACK_END), (LEFT, BACK_END),
+    (LEFT, FRONT), (RIGHT, FRONT), (RIGHT, BACK),
+    (NOTCH_CENTER + NOTCH_HALF + SLOPE, BACK), (NOTCH_CENTER + NOTCH_HALF, BACK_NOTCH),
+    (NOTCH_CENTER - NOTCH_HALF, BACK_NOTCH), (NOTCH_CENTER - NOTCH_HALF - SLOPE, BACK),
+    (16, BACK), (12.8, BACK_END), (LEFT, BACK_END),
 ]
 
 # Centers of the downstream ports and of the keys along x (green marks on the sketch).
@@ -333,16 +353,9 @@ def build():
     polygon(board, OUTLINE, pcbnew.Edge_Cuts, 0.1)
 
     # The tablet, as a drawing only.
-    polygon(board, TABLET, pcbnew.Dwgs_User, 0.15)
-    half_w, half_h = 4.5, 1.5
-    polygon(
-        board,
-        [(PORT[0] - half_w, PORT[1] - half_h), (PORT[0] + half_w, PORT[1] - half_h),
-         (PORT[0] + half_w, PORT[1] + half_h), (PORT[0] - half_w, PORT[1] + half_h)],
-        pcbnew.Dwgs_User, 0.15,
-    )
+    tablet_frame(board)
     text(board, "Bottom face of the Legion Go, seen from below. Screen side at the top.", 0, -6)
-    text(board, "Kickstand side", 96, 20.5)
+    text(board, "Kickstand side", 96, 22)
     text(board, "USB-C port of the tablet", 12, -3.5)
 
     zone = pcbnew.ZONE(board)
