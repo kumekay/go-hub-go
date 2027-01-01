@@ -3,3 +3,4 @@
 *.lck
 __pycache__/
 /renders/
+/_notes/

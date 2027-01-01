@@ -60,16 +60,19 @@ Do not run the script after you change the schematic by hand in KiCad. The scrip
 
 ## Board layout
 
-![Board layout](docs/layout.png)
+![Legion Go model and overlay of the board on the bottom scan](docs/Legion-Go.webp)
 
-`pcb/scripts/build_pcb.py` writes `go-hub-go.kicad_pcb`. It draws the board outline, puts all parts in place, adds the two inner planes, and reads the nets from the schematic. It also writes the net classes to `go-hub-go.kicad_pro`. A net class is a set of track and via sizes for a group of nets. The script does not make the tracks and the silkscreen pattern on the back. They exist only in the board file.
+The [Legion Go model](mechanical/Legion-Go.step) shows the tablet without controllers. See the [dimensions and model limits](mechanical/README.md) before you design a case.
 
-The script uses "tablet coordinates" in mm. x is the distance from the end of the Legion Go that is near its USB-C port. y is the distance from the screen-side edge of the bottom face. The tablet outline is on the `User.Drawings` layer.
+Use `pcb/go-hub-go.kicad_pcb` for the routed board. Do not regenerate it with `pcb/scripts/build_pcb.py`. That script describes an older layout and erases the tracks and the back silkscreen.
+
+The `User.Drawings` layer shows the bottom profile with the kickstand out of the way. The center of the tablet port lines up with J1 at (68.5, 85.8) mm in KiCad.
 
 - The board lies flat below the tablet. The plug is on the side toward the tablet (back copper layer). All other parts are on the other side.
 - KiCad shows the board from below. The USB ports are on the top edge of the screen, and they open toward the screen side of the tablet.
-- The board is 174.5 mm long and 15.2 mm deep. Its left end is 16 mm from the end of the tablet, next to the screw hole H1. It stays at least 1.5 mm inside the tablet outline, which leaves room for the case walls.
-- The fronts of the USB ports are in line with the screen-side edge of the tablet. They stick out 1.2 mm from the board.
+- The board is 174.5 mm long and 15.2 mm deep. J1 is 12.5 mm from the left board edge and 4.6 mm from the screen-side board edge.
+- The kickstand cutout is 76.7 mm to the right of J1, centered on the tablet. It is 1.4 mm deep, with a 26.6 mm flat and a 3.5 mm slope run at each end.
+- The front board edge sits about 1.2 mm behind the glass. The USB ports extend 1.2 mm past the board, approximately flush with the glass.
 - The gap between the tablet and the board is about 2.0 mm. The plug is 8.65 mm high, and about 6.65 mm of it goes into the tablet. The top of the case goes into the gap, so the tablet rests on the case. Make the top of the case 1.7 mm thick or less. A thicker top stops the plug before it is fully in.
 - The legs of the USB-A parts stick out about 2.1 mm on the tablet side. Cut them short after you solder them, and leave room for them in the case.
 - The antenna of the module is at the end of the board. A rule area keeps copper away from it.
@@ -145,32 +148,40 @@ These parts belong to a connector:
 | J2 USB-C | R21 | 56 kΩ | `C1_CC1` | Marks the port as a host, to `VBUS1` |
 | J2 USB-C | R22 | 56 kΩ | `C1_CC2` | Marks the port as a host, to `VBUS1` |
 
-To build the board again:
-
-1. Close the board editor of KiCad.
-2. Change the tables in `pcb/scripts/build_pcb.py`.
-3. Run `/usr/bin/python3 pcb/scripts/build_pcb.py` from the root of the repository.
-4. Run `kicad-cli pcb drc pcb/go-hub-go.kicad_pcb` and make sure that it reports no courtyard or board edge problems.
-
-Do not run the script after you route the board. The script replaces the board and the net classes, and you lose the tracks.
+After you change the board in KiCad, run `kicad-cli pcb drc --refill-zones --schematic-parity pcb/go-hub-go.kicad_pcb`.
 
 ## Assembly
 
-JLCPCB can put all parts on the front side. Solder these parts by hand:
+JLCPCB can solder most parts on the front side. Solder these parts by hand, in this order:
 
-- J1, the USB-C plug. It is the only part on the back side.
-- J3 and J4, the USB-A ports (LCSC C19944603).
+1. U3, the nRF52840 module, with C30, C31 and C32. JLCPCB does not have the module in stock. The three capacitors are so close to U3 that a stencil for U3 cannot lie flat when they are on the board.
+2. J1, the USB-C plug. It is the only part on the back side. Solder it before the USB-A ports, because their legs stick out on the back.
+3. J3 and J4, the USB-A ports (LCSC C19944603).
 
-JLCPCB also solders U3, the nRF52840 module. All its pads are surface-mount pads with solder paste and without holes. The inner pads carry key signals. They are below the module, so you cannot reach them with a soldering iron after assembly.
+The inner pads of U3 carry key signals. They are below the module, so you cannot reach them with a soldering iron. Use solder paste and hot air. The antenna must point to the end of the board.
 
-The origin of the U3 footprint is the center of its pads, and its 0 degree position has the antenna down. The JLCPCB library part C356849 uses the same origin and position. Before you order, look at U3 in the placement preview of JLCPCB. The antenna must point to the end of the board, and the pads must be on the copper pads.
+The small parts have these JLCPCB part numbers:
+
+| Value | Size | Parts | JLCPCB part |
+|---|---|---|---|
+| 22 µF | 0805 | C1, C3, C21 to C24 | C45783 |
+| 10 µF | 0805 | C2, C6 | C15850 |
+| 4.7 µF | 0603 | C30, C32 | C19666 |
+| 1 µF | 0603 | C4, C11 to C14 | C15849 |
+| 100 nF | 0603 | C5, C31, C41 to C43 | C14663 |
+| 5.1 kΩ | 0603 | R1 | C23186 |
+| 6.8 kΩ | 0603 | R11 | C23212 |
+| 10 kΩ | 0603 | R12, R13 | C25804 |
+| 13 kΩ | 0603 | R14 | C22797 |
+| 56 kΩ | 0603 | R21, R22 | C23206 |
+| 100 kΩ | 0603 | R15, R16 | C25803 |
+
+Before you order, look at the placement preview of JLCPCB. Make sure that the chips, the USB-C port and the buttons have the correct rotation.
 
 ## Open points
 
-- Test the position of the plug before the order. Print the board at 1:1 and hold it against the tablet. The center of the USB-C port is 28.5 mm from the end of the tablet and 5.8 mm from the screen-side edge. The 28.5 mm is the measured left edge of the opening (24.0 mm) plus half of a 9 mm opening. The two values are `PORT` in `build_pcb.py`.
 - The hub is about 12.5 mm thick below the tablet, because the USB-A part is about 7 mm high. A sunk USB-A part can make the hub thinner, but it needs a new footprint.
 - The keys point away from the tablet, toward the table. The case needs printed caps of about 6 mm to reach them.
-- The capacitors on the 5 V input add up to about 42 µF. The USB standard allows 10 µF when a device is plugged in. Smaller values for C1, C2, and C32 bring the total closer to that limit.
-- The small resistors and capacitors have no JLCPCB part numbers yet.
-- The E73 module comes without firmware. Flash a bootloader one time through the SWD pads (J6).
+- The capacitors on the 5 V input add up to about 42 µF. The USB standard allows 10 µF when a device is plugged in. Smaller values for C1, C2, and C32 bring the total closer to that limit. If the Legion Go turns off the port when you connect the hub, remove C1 first.
+- A new E73 module comes without firmware. Flash a bootloader one time through the SWD pads (J6). If you use a module from an old board, erase the full chip first.
 - Linux does not suspend USB keyboards by default. Without a udev rule for autosuspend, the hub draws about 31 mA all the time. With it, the hub draws about 1 mA when idle.
